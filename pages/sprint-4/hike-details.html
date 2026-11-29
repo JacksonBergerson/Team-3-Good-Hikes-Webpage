@@ -14,6 +14,8 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title id="page-title">Hike Details</title>
         <link rel="stylesheet" href="/css/sprint-4/hikes.css">
+        <!-- Load the weather service first because load-hike.js uses getHikeWeather(). -->
+        <script defer src="/js/sprint-4/weather-service.js"></script>
         <script defer src="/js/sprint-4/difficulty-system.js"></script>
         <script defer src="/js/sprint-4/load-hike.js"></script>
     </head>
@@ -33,6 +35,7 @@
         <section class="weather" aria-labelledby="weather-heading">
             <h2 id="weather-heading">Weather</h2>
             <p id="weather-status">Weather information for this hike will appear here soon.</p>
+            <p>Weather data provided by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
         </section>
 
         <section class="guide-notes" aria-labelledby="guide-notes-heading">

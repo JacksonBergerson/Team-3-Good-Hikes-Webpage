@@ -509,13 +509,41 @@ function parseSurfaceText(terrainText) {
     return Object.keys(surfaceObj).length > 0 ? surfaceObj : null;
 }
 
-// Helper: Convert one database row (snake_case columns) into the property names your existing functions expect
+function parseCoordinates(coordinates) {
+    if (typeof coordinates === 'string') {
+        try {
+            // some database rows store coordinates as a JSON object string
+            coordinates = JSON.parse(coordinates);
+        } catch (error) {
+            // other rows store them as "latitude, longitude", so parse that format too
+            const parts = coordinates.split(',');
+            if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+                return null;
+            }
+            coordinates = {
+                latitude: Number(parts[0]),
+                longitude: Number(parts[1])
+            };
+        }
+    }
+
+    // return null when the database value is missing or is not two valid numbers
+    if (!coordinates
+        || !Number.isFinite(coordinates.latitude)
+        || !Number.isFinite(coordinates.longitude)) {
+        return null;
+    }
+
+    return coordinates;
+}
+
+// Helper: convert one database row (snake_case columns) into the property names existing functions expect
 function formatDbHike(row) {
     return {
         id: row.hike_id,
         park: row.park_name,
         name: row.hike_name,
-        coordinates: row.coordinates,
+        coordinates: parseCoordinates(row.coordinates),
         length: row.hike_distance_description || (row.hike_distance ? `${row.hike_distance} miles` : 'N/A'),
         elevationGain: row.elevation_gain ? `${row.elevation_gain}ft` : 'N/A',
         style: row.hike_style || 'N/A',
@@ -528,11 +556,11 @@ function formatDbHike(row) {
     };
 }
 
-// Show one hike on the details page (hike-details.html?id=1)
+// show one hike on the details page (hike-details.html?id=1)
 async function showHikeDetails() {
     const hikeCard = document.getElementById('hike-card');
 
-    // Fetch just the single hike matching the ID in the URL
+    // fetch just the single hike matching the ID in the URL
     const response = await fetch(`get_data.php?hike_id=${encodeURIComponent(hikeId)}`);
     const rows = await response.json();
 
@@ -541,7 +569,7 @@ async function showHikeDetails() {
         return;
     }
 
-    // Grab the first matching row from the returned array
+    // grab the first matching row from the returned array
     const hike = formatDbHike(rows[0]);
 
     document.title = hike.name;
@@ -555,15 +583,31 @@ async function showHikeDetails() {
 
     applyDifficultyRating(hikeCard, hike);
     showGuideNotes(hikeId);
+    showHikeWeather(hike);
 }
 
-// Load and display saved guide notes for the selected hike
+function showHikeWeather(hike) {
+    const weatherStatus = document.getElementById('weather-status');
+    weatherStatus.textContent = 'Loading current weather...';
+
+    // show the measurements when the request succeeds, or explain the problem if it fails.
+    getHikeWeather(hike)
+        .then(function (weather) {
+            weatherStatus.textContent = `${weather.description}; ${weather.temperatureF}°F, `
+                + `Humidity ${weather.humidityPercent}%, Wind ${weather.windSpeedMph} mph.`;
+        })
+        .catch(function (error) {
+            weatherStatus.textContent = `Unable to load weather: ${error.message}`;
+        });
+}
+
+// load and display saved guide notes for the selected hike
 function showGuideNotes(selectedHikeId) {
     const notesList = document.getElementById('guide-notes-list');
     let notes;
 
     try {
-        // Read notes saved locally by the guide notes form
+        // read notes saved locally by the guide notes form
         const storedNotes = localStorage.getItem('goodHikesGuideNotes');
         notes = storedNotes ? JSON.parse(storedNotes) : [];
 
@@ -575,13 +619,13 @@ function showGuideNotes(selectedHikeId) {
         return;
     }
 
-    // Keep only valid notes that belong to this hike
+    // keep only valid notes that belong to this hike
     const hikeNotes = notes.filter(function (note) {
         if (!note || typeof note.text !== 'string') {
             return false;
         }
 
-        // Use == so URL string "1" matches numeric ID 1 if saved either way
+        // use == so URL string "1" matches numeric ID 1 if saved either way
         return note.hikeId == selectedHikeId;
     });
 
@@ -592,7 +636,7 @@ function showGuideNotes(selectedHikeId) {
         return;
     }
 
-    // Add each matching note to the trail page
+    // add each matching note to the trail page
     hikeNotes.forEach(function (note) {
         const item = document.createElement('li');
         item.textContent = note.text;
@@ -600,7 +644,7 @@ function showGuideNotes(selectedHikeId) {
     });
 }
 
-// Make one hike card for the all-hikes page
+// make one hike card for the all-hikes page
 function makeHikeCard(hikeId, hike) {
     const card = document.createElement('div');
     card.className = 'hike';
@@ -647,7 +691,7 @@ function makeHikeCard(hikeId, hike) {
     return card;
 }
 
-// Build, sort, display, and sync calculated difficulty ratings back to MySQL
+// build, sort, display, and sync calculated difficulty ratings back to MySQL
 async function renderHikes(rows) {
     const hikeList = document.querySelector('.hike-list');
     hikeList.innerHTML = '';
@@ -665,12 +709,12 @@ async function renderHikes(rows) {
         const card = makeHikeCard(formattedHike.id, formattedHike);
         cards.push(card);
 
-        // Read the newly calculated rating & band that applyDifficultyRating() just saved onto the card
+        // read the newly calculated rating & band that applyDifficultyRating() just saved onto the card
         const calculatedRating = Number(card.getAttribute('data-difficulty-rating'));
         const calculatedBand   = card.getAttribute('data-difficulty-band');
         const capitalizedBand  = calculatedBand.charAt(0).toUpperCase() + calculatedBand.slice(1);
 
-        // Add this hike's calculated rating to our update list for MySQL
+        // add this hike's calculated rating to our update list for MySQL
         ratingUpdates.push({
             hike_id: formattedHike.id,
             difficulty_rating: calculatedRating,
@@ -678,14 +722,14 @@ async function renderHikes(rows) {
         });
     }
 
-    // Send the calculated ratings to update_difficulty.php so MySQL stays synced
+    // send the calculated ratings to update_difficulty.php so MySQL stays synced
     await fetch('update_difficulty.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ratingUpdates)
     });
 
-    // Sort the HTML cards from easiest to hardest
+    // sort the HTML cards from easiest to hardest
     cards.sort(function (firstCard, secondCard) {
         const firstRating = Number(firstCard.getAttribute('data-difficulty-rating'));
         const secondRating = Number(secondCard.getAttribute('data-difficulty-rating'));
@@ -698,22 +742,22 @@ async function renderHikes(rows) {
 }
 
 
-// Reusable helper: Build unique, alphabetical <option> items for any database column
+// Reusable helper: build unique, alphabetical <option> items for any database column
 function populateDropdown(rows, selectId, columnName, defaultLabel) {
     const selectElement = document.getElementById(selectId);
 
-    // Stop if this page doesn't have the dropdown (such as hike-details.html)
+    // stop if this page doesn't have the dropdown (such as hike-details.html)
     if (!selectElement) return;
 
-    // 1. Grab every non-empty value for the specified database column
+    // 1. grab every non-empty value for the specified database column
     const allValues = rows
         .map(row => row[columnName])
         .filter(value => value && value.trim() !== '');
 
-    // 2. Remove duplicates using Set and sort alphabetically (A -> Z)
+    // 2. remove duplicates using Set and sort alphabetically (A -> Z)
     const uniqueSortedValues = [...new Set(allValues)].sort();
 
-    // 3. Set the default first option and add one <option> per unique value
+    // 3. set the default first option and add one <option> per unique value
     selectElement.innerHTML = `<option value="">${defaultLabel}</option>`;
 
     uniqueSortedValues.forEach(value => {
@@ -724,22 +768,22 @@ function populateDropdown(rows, selectId, columnName, defaultLabel) {
     });
 }
 
-// Fetch and show all hikes when the list page first opens (or when Reset is clicked)
+// fetch and show all hikes when the list page first opens (or when Reset is clicked)
 async function showAllHikes() {
     const response = await fetch('get_data.php');
     const rows = await response.json();
 
-    // Auto-fill both dropdowns from the full database list
+    // auto-fill both dropdowns from the full database list
     populateDropdown(rows, 'park-name-filter', 'park_name', 'All Parks');
     populateDropdown(rows, 'hike-style-filter', 'hike_style', 'Any Style');
 
-    // Build and display all hike cards
+    // build and display all hike cards
     renderHikes(rows);
 }
 
 
 
-// Choose what to show based on which page elements are on this page
+// choose what to show based on which page elements are on this page
 const hikeCard = document.getElementById('hike-card');
 const hikeList = document.querySelector('.hike-list');
 
