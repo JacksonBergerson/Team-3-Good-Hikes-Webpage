@@ -705,6 +705,7 @@ function makeHikeCard(hikeId, hike) {
     card.appendChild(elevation);
 
     const style = document.createElement('p');
+    style.className = 'style';
     style.textContent = `Style: ${hike.style}`;
     card.appendChild(style);
 
