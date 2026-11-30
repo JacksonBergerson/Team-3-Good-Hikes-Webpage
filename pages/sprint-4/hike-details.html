@@ -41,6 +41,12 @@
 
         <section class="guide-notes" aria-labelledby="guide-notes-heading">
             <h2 id="guide-notes-heading"><a href="./guide-notes.html">Guide notes</a></h2>
+            <form id="hike-guide-note-form" class="guide-note-form" hidden>
+                <label for="hike-guide-note-text">Add a note for this hike</label>
+                <textarea id="hike-guide-note-text" rows="4" maxlength="2000" required></textarea>
+                <button type="submit">Save note</button>
+                <p id="hike-guide-note-status" role="status" aria-live="polite"></p>
+            </form>
             <ul id="guide-notes-list"></ul>
         </section>
     </body>

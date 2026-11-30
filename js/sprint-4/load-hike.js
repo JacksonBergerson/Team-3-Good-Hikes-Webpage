@@ -582,7 +582,7 @@ async function showHikeDetails() {
     document.getElementById('hikeImage').src = hike.image;
 
     applyDifficultyRating(hikeCard, hike);
-    showGuideNotes(hikeId);
+    showGuideNotes(hike.id, hike.name);
     showHikeWeather(hike, hikeCard);
 }
 
@@ -635,8 +635,7 @@ function showHikeWeather(hike, hikeCard) {
 }
 
 // load and display saved guide notes for the selected hike
-function showGuideNotes(selectedHikeId) {
-    const notesList = document.getElementById('guide-notes-list');
+function renderGuideNotes(selectedHikeId, notesList) {
     let notes;
 
     try {
@@ -654,14 +653,12 @@ function showGuideNotes(selectedHikeId) {
 
     // keep only valid notes that belong to this hike
     const hikeNotes = notes.filter(function (note) {
-        if (!note || typeof note.text !== 'string') {
-            return false;
-        }
-
-        // use == so URL string "1" matches numeric ID 1 if saved either way
-        return note.hikeId == selectedHikeId;
+        return note
+            && typeof note.text === 'string'
+            && String(note.hikeId) === String(selectedHikeId);
     });
 
+    notesList.replaceChildren();
     if (hikeNotes.length === 0) {
         const emptyMessage = document.createElement('li');
         emptyMessage.textContent = 'No guide notes have been added for this trail yet.';
@@ -675,6 +672,54 @@ function showGuideNotes(selectedHikeId) {
         item.textContent = note.text;
         notesList.appendChild(item);
     });
+}
+
+// show this hike's saved notes and let logged-in editors add a note without leaving the page
+function showGuideNotes(selectedHikeId, hikeName) {
+    const notesList = document.getElementById('guide-notes-list');
+    const noteForm = document.getElementById('hike-guide-note-form');
+    const noteInput = document.getElementById('hike-guide-note-text');
+    const noteStatus = document.getElementById('hike-guide-note-status');
+
+    // the form is only available to those that are logged in
+    if (sessionStorage.getItem('goodHikesClientLoggedIn') === 'true') {
+        noteForm.hidden = false;
+        noteForm.addEventListener('submit', function (event) {
+            // handle the save here so the hike page does not reload.
+            event.preventDefault();
+            noteStatus.textContent = '';
+
+            const text = noteInput.value.trim();
+            if (!text) {
+                noteStatus.textContent = 'Enter a guide note.';
+                return;
+            }
+
+            try {
+                const storedNotes = localStorage.getItem('goodHikesGuideNotes');
+                const notes = storedNotes ? JSON.parse(storedNotes) : [];
+                if (!Array.isArray(notes)) {
+                    throw new Error('Saved notes are not in the expected format.');
+                }
+
+                // save the current hike's ID and name with the note for the main notes page
+                notes.unshift({
+                    hikeId: String(selectedHikeId),
+                    trailName: hikeName,
+                    text: text
+                });
+                localStorage.setItem('goodHikesGuideNotes', JSON.stringify(notes));
+                noteInput.value = '';
+                // refresh this hike's list so the new note appears immediately
+                renderGuideNotes(selectedHikeId, notesList);
+                noteStatus.textContent = 'Guide note saved in this browser.';
+            } catch (error) {
+                noteStatus.textContent = `Unable to save guide note: ${error.message}`;
+            }
+        });
+    }
+
+    renderGuideNotes(selectedHikeId, notesList);
 }
 
 // make one hike card for the all-hikes page

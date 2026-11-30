@@ -334,6 +334,55 @@ color: yellow;
     color: #2d5a27;
 }
 
+.guide-note-form {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.guide-note-form[hidden] {
+    display: none;
+}
+
+.guide-note-form label {
+    font-weight: 600;
+}
+
+.guide-note-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd2c8;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+}
+
+.guide-note-form textarea:focus {
+    outline: 2px solid #3b7a34;
+    outline-offset: 1px;
+}
+
+.guide-note-form button {
+    justify-self: start;
+    padding: 10px 16px;
+    border: 1px solid #24491f;
+    border-radius: 6px;
+    background-color: #2d5a27;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.guide-note-form button:hover {
+    background-color: #24491f;
+}
+
+.guide-note-form p {
+    min-height: 1.5em;
+    margin: 0;
+}
+
 .weather p {
     margin: 0;
     font-size: 15px;
