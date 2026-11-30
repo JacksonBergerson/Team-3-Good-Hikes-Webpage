@@ -111,17 +111,44 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
             return;
         }
 
-        notes.forEach(function (note) {
+        notes.forEach(function (note, index) {
             const item = document.createElement("li");
             const trailName = document.createElement("strong");
             const noteText = document.createElement("p");
+            const deleteButton = document.createElement("button");
 
             // treat note content as text, not HTML
             trailName.textContent = note.trailName;
             noteText.textContent = note.text;
-            item.append(trailName, noteText);
+            deleteButton.type = "button";
+            deleteButton.className = "secondary-button";
+            deleteButton.textContent = "Delete";
+            deleteButton.setAttribute(
+                "aria-label",
+                `Delete note for ${note.trailName}: ${note.text.slice(0, 40)}`
+            );
+            deleteButton.addEventListener("click", function () {
+                deleteNote(index);
+            });
+            item.append(trailName, noteText, deleteButton);
             savedNotes.appendChild(item);
         });
+    }
+
+    function deleteNote(noteIndex) {
+        try {
+            const notes = readNotes();
+            if (!Number.isInteger(noteIndex) || noteIndex < 0 || noteIndex >= notes.length) {
+                throw new Error("The note list changed. Refresh the page and try again.");
+            }
+
+            notes.splice(noteIndex, 1);
+            localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+            displayNotes(notes);
+            noteMessage.textContent = "Guide note deleted.";
+        } catch (error) {
+            noteMessage.textContent = `Unable to delete guide note: ${error.message}`;
+        }
     }
 
     document.getElementById("logout-button").addEventListener("click", function () {
