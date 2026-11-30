@@ -9,14 +9,70 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
     const noteMessage = document.getElementById("note-message");
     const savedNotes = document.getElementById("saved-notes");
     const hikeSelect = document.getElementById("hike-id");
+    const trailsById = new Map();
+    let trailsLoaded = false;
 
-    // use the shared hike data so each option matches a trail details page
-    Object.entries(hikes).forEach(function (entry) {
-        const option = document.createElement("option");
-        option.value = entry[0];
-        option.textContent = entry[1].name;
-        hikeSelect.appendChild(option);
-    });
+    async function loadTrails() {
+        noteMessage.textContent = "Loading trails...";
+
+        try {
+            const response = await fetch("get_data.php");
+            if (!response.ok) {
+                throw new Error(`Trail request failed with status ${response.status}.`);
+            }
+
+            const rows = await response.json();
+            if (!Array.isArray(rows)) {
+                throw new Error("The trail list is not in the expected format.");
+            }
+
+            const trailIds = new Set();
+            const trails = rows.map(function (row) {
+                if (!row || typeof row !== "object") {
+                    throw new Error("The database returned an invalid trail record.");
+                }
+
+                const id = String(row.hike_id);
+                const name = typeof row.hike_name === "string" ? row.hike_name.trim() : "";
+
+                if (!/^[1-9]\d*$/.test(id) || !name || trailIds.has(id)) {
+                    throw new Error("The database returned a trail with an invalid or duplicate ID or name.");
+                }
+
+                trailIds.add(id);
+                return {id: id, name: name};
+            });
+
+            if (trails.length === 0) {
+                hikeSelect.disabled = true;
+                noteMessage.textContent = "No trails are available.";
+                return;
+            }
+
+            // use each database ID as the option value, matching hike detail page URLs.
+            trails.forEach(function (trail) {
+                trailsById.set(trail.id, trail);
+
+                const option = document.createElement("option");
+                option.value = trail.id;
+                option.textContent = trail.name;
+                hikeSelect.appendChild(option);
+            });
+
+            trailsLoaded = true;
+            hikeSelect.disabled = false;
+            noteMessage.textContent = "";
+
+            try {
+                displayNotes(readNotes());
+            } catch (error) {
+                noteMessage.textContent = `Unable to load saved notes: ${error.message}`;
+            }
+        } catch (error) {
+            hikeSelect.disabled = true;
+            noteMessage.textContent = `Unable to load trails: ${error.message}`;
+        }
+    }
 
     function readNotes() {
         // validate saved notes and make sure they reference known trails
@@ -32,14 +88,14 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
                 throw new Error("A saved note is not in the expected format.");
             }
 
-            const hikeId = note.hikeId;
-            if (!Object.prototype.hasOwnProperty.call(hikes, hikeId)) {
+            const trail = trailsById.get(String(note.hikeId));
+            if (!trail) {
                 throw new Error("A saved note is associated with an unknown trail. Remove or correct that note before saving again.");
             }
 
             return {
-                hikeId: hikeId,
-                trailName: hikes[hikeId].name,
+                hikeId: trail.id,
+                trailName: trail.name,
                 text: note.text
             };
         });
@@ -78,14 +134,16 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
         noteMessage.textContent = "";
 
         const formData = new FormData(noteForm);
-        const hikeId = formData.get("hike-id");
+        const hikeId = String(formData.get("hike-id") || "");
+        const trail = trailsById.get(hikeId);
+        const noteText = formData.get("note-text");
         const note = {
             hikeId: hikeId,
-            trailName: Object.prototype.hasOwnProperty.call(hikes, hikeId) ? hikes[hikeId].name : "",
-            text: formData.get("note-text").trim()
+            trailName: trail ? trail.name : "",
+            text: typeof noteText === "string" ? noteText.trim() : ""
         };
 
-        if (!Object.prototype.hasOwnProperty.call(hikes, hikeId) || !note.text) {
+        if (!trailsLoaded || !trail || !note.text) {
             noteMessage.textContent = "Choose a trail and enter a guide note.";
             return;
         }
@@ -103,9 +161,5 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
         }
     });
 
-    try {
-        displayNotes(readNotes());
-    } catch (error) {
-        noteMessage.textContent = `Unable to load saved notes: ${error.message}`;
-    }
+    loadTrails();
 }

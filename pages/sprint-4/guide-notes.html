@@ -5,7 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Guide Notes | GoodHikes</title>
         <link rel="stylesheet" href="../../css/sprint-4/login.css">
-        <script defer src="/js/sprint-4/load-hike.js"></script>
         <script defer src="/js/sprint-4/guide-notes.js"></script>
     </head>
     <body>
@@ -23,8 +22,8 @@
             <!-- form for adding a guide note -->
             <form id="note-form">
                 <label for="hike-id">Trail</label>
-                <!-- trail dropdown; its options are filled from the hike list by JavaScript -->
-                <select id="hike-id" name="hike-id" required>
+                <!-- trail options are loaded from the database by JavaScript -->
+                <select id="hike-id" name="hike-id" required disabled>
                     <option value="" selected disabled>Choose a trail</option>
                 </select>
 
