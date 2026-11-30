@@ -34,7 +34,8 @@
 
         <section class="weather" aria-labelledby="weather-heading">
             <h2 id="weather-heading">Weather</h2>
-            <p id="weather-status">Weather information for this hike will appear here soon.</p>
+            <p id="weather-status" role="status" aria-live="polite">Five-day forecast will appear here soon. Try refreshing.</p>
+            <ol id="weather-forecast" class="weather-forecast" aria-label="Five-day weather forecast"></ol>
             <p>Weather data provided by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
         </section>
 

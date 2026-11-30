@@ -588,13 +588,44 @@ async function showHikeDetails() {
 
 function showHikeWeather(hike) {
     const weatherStatus = document.getElementById('weather-status');
-    weatherStatus.textContent = 'Loading current weather...';
+    const forecastList = document.getElementById('weather-forecast');
+    weatherStatus.textContent = 'Loading five-day forecast...';
+    forecastList.replaceChildren();
 
-    // show the measurements when the request succeeds, or explain the problem if it fails.
+    // show one forecast card per day, or explain the problem if the request fails
     getHikeWeather(hike)
-        .then(function (weather) {
-            weatherStatus.textContent = `${weather.description}; ${weather.temperatureF}°F, `
-                + `Humidity ${weather.humidityPercent}%, Wind ${weather.windSpeedMph} mph.`;
+        .then(function (forecast) {
+            weatherStatus.textContent = 'Five-day forecast for the trailhead:';
+
+            forecast.forEach(function (day) {
+                const forecastDay = document.createElement('li');
+                forecastDay.className = 'weather-day';
+
+                const date = new Date(`${day.date}T12:00:00`);
+                const dateHeading = document.createElement('h3');
+                dateHeading.textContent = date.toLocaleDateString(undefined, {
+                    weekday: 'long',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const condition = document.createElement('p');
+                condition.textContent = day.description;
+
+                const temperatures = document.createElement('p');
+                temperatures.textContent = `High ${day.highTemperatureF}°F / Low ${day.lowTemperatureF}°F`;
+
+                const precipitation = document.createElement('p');
+                precipitation.textContent = day.precipitationChancePercent === null
+                    ? 'Precipitation chance unavailable'
+                    : `Precipitation chance: ${day.precipitationChancePercent}%`;
+
+                const wind = document.createElement('p');
+                wind.textContent = `Max wind: ${day.maximumWindSpeedMph} mph`;
+
+                forecastDay.append(dateHeading, condition, temperatures, precipitation, wind);
+                forecastList.appendChild(forecastDay);
+            });
         })
         .catch(function (error) {
             weatherStatus.textContent = `Unable to load weather: ${error.message}`;

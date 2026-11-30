@@ -334,6 +334,33 @@ color: yellow;
     font-size: 15px;
 }
 
+.weather-forecast {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.weather-day {
+    padding: 14px;
+    background-color: #f7f9f6;
+    border: 1px solid #e5e8e3;
+    border-radius: 8px;
+}
+
+.weather-day h3 {
+    margin: 0 0 8px;
+    color: #1e3f1a;
+    font-size: 16px;
+}
+
+.weather .weather-day p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
 #guide-notes-list {
     display: grid;
     gap: 12px;
