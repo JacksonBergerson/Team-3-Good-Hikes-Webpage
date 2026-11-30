@@ -114,11 +114,14 @@ if (sessionStorage.getItem(LOGIN_SESSION_KEY) !== "true") {
         notes.forEach(function (note, index) {
             const item = document.createElement("li");
             const trailName = document.createElement("strong");
+            const trailLink = document.createElement("a");
             const noteText = document.createElement("p");
             const deleteButton = document.createElement("button");
 
             // treat note content as text, not HTML
-            trailName.textContent = note.trailName;
+            trailLink.href = `./hike-details.html?id=${encodeURIComponent(note.hikeId)}`;
+            trailLink.textContent = note.trailName;
+            trailName.appendChild(trailLink);
             noteText.textContent = note.text;
             deleteButton.type = "button";
             deleteButton.className = "secondary-button";

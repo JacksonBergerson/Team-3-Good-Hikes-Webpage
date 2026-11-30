@@ -330,6 +330,10 @@ color: yellow;
     font-size: 22px;
 }
 
+.guide-notes h2 a {
+    color: #2d5a27;
+}
+
 .weather p {
     margin: 0;
     font-size: 15px;
