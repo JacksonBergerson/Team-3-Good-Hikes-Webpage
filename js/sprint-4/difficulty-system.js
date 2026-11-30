@@ -71,6 +71,43 @@ function applyDifficultyMultiplier(pointCount, hike) {
     return pointCount * terrainWeight;
 }
 
+function getWeatherMultiplier(weather) {
+    if (!weather || typeof weather.condition !== 'string') {
+        return 1;
+    }
+
+    let multiplier = WEATHER_CONDITION_WEIGHTS[weather.condition.toLowerCase()] || 1;
+    const temperature = weather.temperatureF;
+    const humidity = weather.humidityPercent;
+    const windSpeed = weather.windSpeedMph;
+
+    if (Number.isFinite(windSpeed)) {
+        if (windSpeed >= 34) {
+            multiplier *= 1.3;
+        } else if (windSpeed >= 22) {
+            multiplier *= 1.15;
+        }
+    }
+
+    if (Number.isFinite(temperature)) {
+        if (temperature >= 95) {
+            multiplier *= 1.3;
+        } else if (temperature >= 86) {
+            multiplier *= 1.15;
+        } else if (temperature <= 14) {
+            multiplier *= 1.3;
+        } else if (temperature <= 32) {
+            multiplier *= 1.15;
+        }
+    }
+
+    if (Number.isFinite(humidity) && humidity >= 85) {
+        multiplier *= 1.1;
+    }
+
+    return Math.min(multiplier, 2);
+}
+
 function applyDifficultyRating(hikeElement, hike) {
     // stop if there is no hike card to update
     if (!hikeElement) {
@@ -87,8 +124,9 @@ function applyDifficultyRating(hikeElement, hike) {
     const elevationPoints = elevationGain / 500;
     const startingPointCount = miles + elevationPoints;
 
-    // adjust the starting score to account for the hike's surface or terrain
-    const pointCount = applyDifficultyMultiplier(startingPointCount, hike);
+    // apply terrain first, then current weather when it has been loaded
+    const terrainAdjustedPointCount = applyDifficultyMultiplier(startingPointCount, hike);
+    const pointCount = terrainAdjustedPointCount * getWeatherMultiplier(hike.weather);
 
     // convert the effort score into a rating from 1 to 10
     let rating;
@@ -118,7 +156,8 @@ function applyDifficultyRating(hikeElement, hike) {
     // show the calculated rating on the page if this card has a difficulty label
     const difficultyElement = hikeElement.querySelector('.difficulty');
     if (difficultyElement) {
-        difficultyElement.textContent = `Difficulty: ${rating}/10`;
+        const label = hike.weather ? 'Weather-adjusted difficulty' : 'Difficulty';
+        difficultyElement.textContent = `${label}: ${rating}/10`;
     }
 
 }
@@ -146,6 +185,15 @@ const TERRAIN_TAGS = {
     moderate: 1.15,
     rough: 1.3,
     technical: 1.5
+};
+
+// a larger weight means the condition makes a hike more challenging.
+const WEATHER_CONDITION_WEIGHTS = {
+    drizzle: 1.1,
+    rain: 1.2,
+    thunderstorm: 1.4,
+    snow: 1.45,
+    fog: 1.05
 };
 
 //applyDifficultyRatings();

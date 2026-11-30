@@ -49,6 +49,7 @@ function getHikeWeather(hike) {
     const url = new URL(OPEN_METEO_FORECAST_URL);
     url.searchParams.set('latitude', String(coordinates.latitude));
     url.searchParams.set('longitude', String(coordinates.longitude));
+    url.searchParams.set('current', 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m');
     url.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max');
     url.searchParams.set('forecast_days', '5');
     url.searchParams.set('temperature_unit', 'fahrenheit');
@@ -64,6 +65,7 @@ function getHikeWeather(hike) {
             return response.json();
         })
         .then(function (data) {
+            const current = data && data.current;
             const daily = data && data.daily;
             const dailyFields = daily && [
                 daily.time,
@@ -81,6 +83,24 @@ function getHikeWeather(hike) {
                 })) {
                 throw new Error('Open-Meteo returned an incomplete five-day forecast.');
             }
+
+            // current conditions are used for the difficulty score; the daily values are shown below
+            if (!current
+                || !Number.isFinite(current.temperature_2m)
+                || !Number.isFinite(current.relative_humidity_2m)
+                || !Number.isFinite(current.weather_code)
+                || !Number.isFinite(current.wind_speed_10m)) {
+                throw new Error('Open-Meteo returned incomplete current weather data.');
+            }
+
+            const currentWeather = Object.assign(
+                getWeatherCondition(current.weather_code),
+                {
+                    temperatureF: current.temperature_2m,
+                    humidityPercent: current.relative_humidity_2m,
+                    windSpeedMph: current.wind_speed_10m
+                }
+            );
 
             // combine matching array positions into one easy-to-use object for each forecast day
             const forecast = daily.time.map(function (date, index) {
@@ -115,9 +135,10 @@ function getHikeWeather(hike) {
                 );
             });
 
-            // cache only a complete forecast with validated values.
-            weatherCache.set(cacheKey, {weather: forecast, fetchedAt: Date.now()});
-            return forecast;
+            // cache only the validated current conditions and five-day forecast
+            const weather = {current: currentWeather, forecast: forecast};
+            weatherCache.set(cacheKey, {weather: weather, fetchedAt: Date.now()});
+            return weather;
         })
         .finally(function () {
             // remove completed requests so a later visit can start a fresh request after the cache expires

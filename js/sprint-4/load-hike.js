@@ -583,21 +583,23 @@ async function showHikeDetails() {
 
     applyDifficultyRating(hikeCard, hike);
     showGuideNotes(hikeId);
-    showHikeWeather(hike);
+    showHikeWeather(hike, hikeCard);
 }
 
-function showHikeWeather(hike) {
+function showHikeWeather(hike, hikeCard) {
     const weatherStatus = document.getElementById('weather-status');
     const forecastList = document.getElementById('weather-forecast');
     weatherStatus.textContent = 'Loading five-day forecast...';
     forecastList.replaceChildren();
 
-    // show one forecast card per day, or explain the problem if the request fails
+    // use current weather for the difficulty score and show the five-day forecast separately
     getHikeWeather(hike)
-        .then(function (forecast) {
-            weatherStatus.textContent = 'Five-day forecast for the trailhead:';
+        .then(function (weather) {
+            hike.weather = weather.current;
+            applyDifficultyRating(hikeCard, hike);
+            weatherStatus.textContent = 'Five-day forecast for the trailhead. Difficulty uses current conditions:';
 
-            forecast.forEach(function (day) {
+            weather.forecast.forEach(function (day) {
                 const forecastDay = document.createElement('li');
                 forecastDay.className = 'weather-day';
 
