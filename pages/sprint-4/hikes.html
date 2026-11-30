@@ -44,6 +44,17 @@
         <div class="filterButtonDiv">
             <!-- ROW 1: Difficulty Checkboxes -->
             <div class="filter-row">
+                <details class="difficulty-info">
+                    <summary aria-label="Show difficulty level descriptions">i</summary>
+                    <div class="difficulty-info-popup">
+                        <p><strong data-difficulty-band="beginner">Beginner (1-2):</strong> Short, gentle hikes with little elevation gain. A comfortable choice for new hikers or a relaxed outing.</p>
+                        <p><strong data-difficulty-band="easy">Easy (3-4):</strong> Routes with a bit more distance or climbing. A good next step for hikers ready for a little more challenge.</p>
+                        <p><strong data-difficulty-band="moderate">Moderate (5-6):</strong> Hikes with noticeable distance, climbing, or uneven terrain. Expect sustained effort and plan for a longer outing.</p>
+                        <p><strong data-difficulty-band="hard">Hard (7-8):</strong> Longer, steeper, or rougher routes that require good fitness, preparation, and appropriate supplies.</p>
+                        <p><strong data-difficulty-band="strenuous">Strenuous (9-10):</strong> The most demanding hikes, often combining long distance, substantial elevation gain, rough terrain, or challenging weather.</p>
+                        <p class="difficulty-info-note">Terrain and current weather can raise a hike's score.</p>
+                    </div>
+                </details>
                 <span class="filter-label">Difficulty:</span>
                 <label class="filter-option" data-difficulty-band="beginner">
                     <input type="checkbox" onchange="checkStatus1(this)"> Beginner (1-2)

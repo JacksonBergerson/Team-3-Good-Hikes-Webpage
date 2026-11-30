@@ -97,6 +97,73 @@ body > a:hover {
     margin-right: 4px;
 }
 
+.filter-row:first-child {
+    position: relative;
+}
+
+.difficulty-info summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid #2d5a27;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #2d5a27;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    list-style: none;
+    cursor: pointer;
+}
+
+.difficulty-info summary::-webkit-details-marker {
+    display: none;
+}
+
+.difficulty-info summary:focus-visible {
+    outline: 2px solid #3b7a34;
+    outline-offset: 2px;
+}
+
+.difficulty-info-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    width: min(380px, calc(100vw - 64px));
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 14px 16px;
+    border: 1px solid #d4dad1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    color: #24292e;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.difficulty-info-popup p {
+    margin: 0 0 10px;
+}
+
+.difficulty-info-popup p:last-child {
+    margin-bottom: 0;
+}
+
+.difficulty-info-popup strong {
+    color: var(--band-text, #1e3f1a);
+}
+
+.difficulty-info-popup .difficulty-info-note {
+    padding-top: 8px;
+    border-top: 1px solid #e2e5e1;
+    font-size: 13px;
+}
+
 .filter-option {
     display: inline-flex;
     align-items: center;
