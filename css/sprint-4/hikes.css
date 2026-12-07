@@ -333,16 +333,58 @@ color: yellow;
     max-height: 460px;
 }
 
-.hike > strong {
+.hike-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.hike-header > strong {
     color: #1e3f1a;
     font-size: 20px;
     font-weight: 700;
     line-height: 1.3;
-    display: block;
-    margin-bottom: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
-#hike-card > strong {
+.park-tag[data-park="Mt Rainier"] {
+    --park-tag-background: #f3e8d8;
+    --park-tag-border: #b08968;
+    --park-tag-text: #6f4e37;
+}
+
+.park-tag[data-park="Olympic"] {
+    --park-tag-background: #fce7f3;
+    --park-tag-border: #f472b6;
+    --park-tag-text: #9d174d;
+}
+
+.park-tag[data-park="North Cascades"] {
+    --park-tag-background: #f3e8ff;
+    --park-tag-border: #c084fc;
+    --park-tag-text: #6b21a8;
+}
+
+.park-tag {
+    flex: 0 0 auto;
+    max-width: 48%;
+    padding: 4px 9px;
+    border: 1px solid var(--park-tag-border, #c9d9c4);
+    border-radius: 999px;
+    background-color: var(--park-tag-background, #edf4ea);
+    color: var(--park-tag-text, #2d5a27);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#hike-card .hike-header > strong {
     font-size: 26px;
 }
 
@@ -366,7 +408,6 @@ color: yellow;
 
 .hike p.length,
 .hike p.elevationGain,
-.hike p.park,
 .hike p.style {
     color: #1d241c;
     font-weight: 500;
@@ -555,12 +596,11 @@ color: yellow;
         padding: 20px;
     }
 
-    .hike > strong {
+    .hike-header > strong {
         font-size: 23px;
-        margin-bottom: 10px;
     }
 
-    #hike-card > strong {
+    #hike-card .hike-header > strong {
         font-size: 26px;
     }
 
