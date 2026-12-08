@@ -11,7 +11,8 @@ body {
     -webkit-text-size-adjust: 100%;
     background-image:
 }
-div{
+
+div {
     background-color: #ffffff;
     border: 1px solid #e5e8e3;
     border-radius: 12px;
@@ -20,24 +21,30 @@ div{
     flex-direction: column;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
 }
-Header{
+
+Header {
     display: flex;
-    justify-content:space-between;
+    justify-content: space-between;
     background-color: #ffffff;
     border: 1px solid #e5e8e3;
     border-radius: 12px;
     padding: 18px;
     height: 100px;
 }
-Header.img{ 
-    width: 100%;
+
+Header img {
+    width: 10%;
     height: 100%;
     object-fit: scale-down;
+    /*To have the logo show in the header, replace "logo.png" in the pages folder with the sesiered image and delete the following line*/
+    display:none;   
 }
-ul{
-    list-style-type:none;
+
+ul {
+    list-style-type: none;
 }
-a{
+
+a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
