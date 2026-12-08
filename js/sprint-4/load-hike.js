@@ -87,7 +87,9 @@ async function showHikeDetails() {
     const hike = formatDbHike(rows[0]);
 
     document.title = hike.name;
-    document.getElementById('hikePark').textContent = hike.park;
+    const parkTag = document.getElementById('hikePark');
+    parkTag.textContent = `Park: ${hike.park}`;
+    parkTag.dataset.park = hike.park;
     document.getElementById('hikeName').textContent = hike.name;
     document.getElementById('hikeLength').textContent = `Length: ${hike.length}`;
     document.getElementById('hikeElevation').textContent = `Elevation Gain: ${hike.elevationGain}`;
@@ -241,17 +243,22 @@ function makeHikeCard(hikeId, hike) {
     const card = document.createElement('div');
     card.className = 'hike';
 
+    const header = document.createElement('div');
+    header.className = 'hike-header';
+
     const title = document.createElement('strong');
     const link = document.createElement('a');
     link.href = `hike-details.html?id=${encodeURIComponent(hikeId)}`;
     link.textContent = hike.name;
     title.appendChild(link);
-    card.appendChild(title);
+    header.appendChild(title);
 
-    const park = document.createElement('p');
-    park.className = 'park';
+    const park = document.createElement('span');
+    park.className = 'park-tag';
     park.textContent = `Park: ${hike.park}`;
-    card.appendChild(park);
+    park.dataset.park = hike.park;
+    header.appendChild(park);
+    card.appendChild(header);
     
     const length = document.createElement('p');
     length.className = 'length';
