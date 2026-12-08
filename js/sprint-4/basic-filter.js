@@ -106,7 +106,8 @@ async function filterHikes4() {
 
     // --- ROW 2: PARK NAME & HIKE STYLE DROPDOWNS ---
     // Read the current selected option from each dropdown (optional chaining '?.' safely avoids errors if missing)
-    const selectedParkName  = document.getElementById('park-name-filter')?.value;
+    const parkFilter = document.getElementById('park-name-filter');
+    const selectedParkName = parkFilter?.dataset.fixedPark || parkFilter?.value;
     const selectedHikeStyle = document.getElementById('hike-style-filter')?.value;
 
     // --- ROW 3: MIN & MAX DISTANCE AND ELEVATION TEXTBOXES ---
@@ -166,7 +167,9 @@ function resetFilters() {
     inputIds.forEach((id) => {
       const element = document.getElementById(id);
       if (element) {
-        element.value = '';
+        element.value = id === 'park-name-filter' && element.dataset.fixedPark
+          ? element.dataset.fixedPark
+          : '';
       }
     });
 

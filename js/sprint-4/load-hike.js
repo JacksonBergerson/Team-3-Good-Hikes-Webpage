@@ -73,6 +73,18 @@ function formatDbHike(row) {
 // show one hike on the details page (hike-details.html?id=1)
 async function showHikeDetails() {
     const hikeCard = document.getElementById('hike-card');
+    const backLink = document.getElementById('back-to-hikes');
+    const parkPageLabels = {
+        'hikes/northcascades.html': 'North Cascades',
+        'hikes/olympic.html': 'Olympic',
+        'hikes/rainier.html': 'Mt. Rainier'
+    };
+    const returnPage = urlParams.get('return_to');
+
+    if (returnPage && Object.prototype.hasOwnProperty.call(parkPageLabels, returnPage)) {
+        backLink.href = returnPage;
+        backLink.textContent = `\u2190 Back to ${parkPageLabels[returnPage]} hikes`;
+    }
 
     // fetch just the single hike matching the ID in the URL
     const response = await fetch(`get_data.php?hike_id=${encodeURIComponent(hikeId)}`);
@@ -248,7 +260,12 @@ function makeHikeCard(hikeId, hike) {
 
     const title = document.createElement('strong');
     const link = document.createElement('a');
-    link.href = `hike-details.html?id=${encodeURIComponent(hikeId)}`;
+    const detailParams = new URLSearchParams({ id: hikeId });
+    const parkPage = window.location.pathname.match(/\/hikes\/(northcascades|olympic|rainier)\.html$/);
+    if (parkPage) {
+        detailParams.set('return_to', `hikes/${parkPage[1]}.html`);
+    }
+    link.href = `hike-details.html?${detailParams.toString()}`;
     link.textContent = hike.name;
     title.appendChild(link);
     header.appendChild(title);
@@ -370,12 +387,24 @@ function populateDropdown(rows, selectId, columnName, defaultLabel) {
 
 // fetch and show all hikes when the list page first opens (or when Reset is clicked)
 async function showAllHikes() {
-    const response = await fetch('get_data.php');
+    const parkFilter = document.getElementById('park-name-filter');
+    const fixedPark = parkFilter?.dataset.fixedPark;
+    const queryParams = new URLSearchParams();
+
+    if (fixedPark) {
+        queryParams.set('park_name', fixedPark);
+    }
+
+    const queryString = queryParams.toString();
+    const response = await fetch(`get_data.php${queryString ? `?${queryString}` : ''}`);
     const rows = await response.json();
 
-    // auto-fill both dropdowns from the full database list
+    // populate dropdowns from the fetched hikes
     populateDropdown(rows, 'park-name-filter', 'park_name', 'All Parks');
     populateDropdown(rows, 'hike-style-filter', 'hike_style', 'Any Style');
+    if (fixedPark) {
+        parkFilter.value = fixedPark;
+    }
 
     // build and display all hike cards
     renderHikes(rows);
